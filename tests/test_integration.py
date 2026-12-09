@@ -89,6 +89,39 @@ assert background.get_string('picture-uri')=='file:///my-new-choice.jpg'
 assert all(obj.get_string(key)==value for obj,key,value in watched[1:])"""
         self.cmd('/usr/bin/python3','-c',script)
 
+    def test_windows_art_and_optional_folder_icons(self):
+        self.cmd('./install.py','--with-extension')
+        theme = self.home/'data/icons/Windows-10-Icons'
+        theme.mkdir(parents=True)
+        (theme/'index.theme').write_text('[Icon Theme]\nName=Windows-10-Icons\n')
+        self.cmd('/usr/bin/python3','-c',"""
+import sys
+sys.path.insert(0,'app')
+from desktop import *
+from engine import Engine
+from gi.repository import GdkPixbuf
+e=Engine(STORE,Settings())
+e.backend.write('icons','My-Original-Icons')
+for profile in WINDOWS:
+    source=Path.home()/(profile+'.jpg')
+    pixels=GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB,False,8,12,8)
+    pixels.fill(0x0099ffff)
+    pixels.savev(str(source),'jpeg',[],[])
+    import_wallpaper(profile,source)
+    assert wallpaper_file(profile)==override_path(profile)
+    assert wallpaper_file(profile).read_bytes().startswith(b'\\x89PNG')
+    e.activate(profile,plan(profile,True),{})
+    assert e.backend.read('icons')=='Windows-10-Icons'
+    e.activate(profile,plan(profile),{})
+    assert e.backend.read('icons')=='My-Original-Icons'
+    e.restore()
+e.activate('windows11',plan('windows11',True),{})
+e.backend.write('icons','Newer')
+assert 'icons' in e.restore()
+e.restore('keep')
+assert e.backend.read('icons')=='Newer'
+""")
+
     def test_collision(self):
         self.cli.parent.mkdir(parents=True)
         self.cli.write_text('existing')

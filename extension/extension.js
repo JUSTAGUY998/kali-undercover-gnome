@@ -97,6 +97,11 @@ export default class Evolution extends Extension {
             const kaliArt = Gio.File.new_for_path('/usr/share/kali-undercover/backgrounds/Windows-10.jpg');
             if (kaliArt.query_exists(null)) art = kaliArt;
         }
+        if (profile === 'windows10' || profile === 'windows11') {
+            const userArt = Gio.File.new_for_path(GLib.build_filenamev([
+                GLib.get_user_data_dir(), 'kali-undercover-evolution-wallpapers', profile + '.png']));
+            if (userArt.query_exists(null)) art = userArt;
+        }
         if (!art.query_exists(null)) throw new Error('Missing skin artwork');
         for (const m of Main.layoutManager.monitors) {
             const backdrop = new St.Widget({reactive: false, can_focus: false});

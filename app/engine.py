@@ -93,7 +93,7 @@ class Engine:
             previous = self.active()
             if previous and previous['status'] != 'active':
                 raise ValueError("Interrupted operation. Run --recover first.")
-            if previous and set(previous['entries']) - set(values):
+            if previous and set(previous['entries']) - (set(values) | {'icons'}):
                 raise ValueError('Restore the earlier build using its original installer and CLI before switching.')
             for key, value in values.items():
                 self.backend.validate(key, value)

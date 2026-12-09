@@ -1,6 +1,6 @@
 # Kali Undercover Evolution
 
-All profiles are GNOME Shell skins. The extension draws a temporary backdrop above your existing wallpaper, adds a taskbar and opens real apps. Activation writes only the extension’s own profile key. It leaves GNOME’s wallpaper, GTK theme, app colors, cursor, global icon theme and window button layout alone. This development build has automated engine coverage. Live Kali GNOME acceptance is pending.
+All profiles are GNOME Shell skins. The extension draws a temporary backdrop above your existing wallpaper, adds a taskbar and opens real apps. Default activation writes only the extension’s own profile key. It leaves GNOME’s wallpaper, GTK theme, app colors, cursor, global icon theme and window button layout alone. This development build has automated engine coverage. Live Kali GNOME acceptance is pending.
 
 ![Windows 10 profile preview](docs/windows10-profile-preview.png)
 
@@ -41,3 +41,9 @@ Run `./uninstall.sh` from the extracted source directory. Restoration runs first
 ## Development
 
 Run `/usr/bin/python3 -m unittest discover -s tests -v`. See [engineering notes](docs/engineering.md), [upstream analysis](docs/upstream.md) and [test results](docs/verification.md). Code and original artwork are GPL-3.0. This independent project has no affiliation with Kali, GNOME or Microsoft.
+
+### Windows wallpaper and desktop folders
+
+In the dashboard select Windows 10 or Windows 11 and click **Choose wallpaper**. Pick the original JPEG or PNG from your Windows installation (usually under `C:\Windows\Web\Wallpaper`). Each profile stores a private image copy. Activate the profile again after importing. Windows 10 otherwise uses Kali Undercover's installed wallpaper when available. Windows 11 otherwise uses the bundled interpretation. Turning the profile off removes the backdrop and reveals your current GNOME wallpaper.
+
+Select **Temporarily use Windows icons for desktop items and folders** to apply Kali Undercover's installed Windows-10-Icons theme for either Windows profile. This option explicitly changes one shared GNOME appearance preference while active. GNOME Files and desktop icon providers that follow that preference use the theme. Apps with private artwork may differ. Switch off to restore your exact previous icon-theme value or resolve a manual change. The equivalent CLI option is `--profile windows10 --desktop-icons`. Preview with `--dry-run --profile windows10 --desktop-icons`. Without this option all desktop-wide settings remain untouched.

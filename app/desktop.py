@@ -16,7 +16,7 @@ SCHEMA = 'org.gnome.shell.extensions.undercover-evolution'
 EXT = Path(GLib.get_user_data_dir()) / 'gnome-shell/extensions' / UUID
 STORE = Path(GLib.get_user_state_dir()) / 'kali-undercover-evolution'
 PROFILES = ('windows10', 'windows11', 'backtrack', 'halloween', 'custom')
-KEYS = {'profile': (SCHEMA, 'profile')}
+KEYS = {'profile': (SCHEMA, 'profile'), 'icons': ('org.gnome.desktop.interface', 'icon-theme')}
 KALI_WALLPAPER = Path('/usr/share/kali-undercover/backgrounds/Windows-10.jpg')
 
 
@@ -56,9 +56,38 @@ def require_session(info):
         raise ValueError('Enable the supplied Shell extension first. Check --diagnostics.')
 
 
+WINDOWS = ('windows10', 'windows11')
+
+
+def override_path(profile):
+    if profile not in WINDOWS:
+        raise ValueError('Choose Windows 10 or Windows 11.')
+    return Path(GLib.get_user_data_dir()) / 'kali-undercover-evolution-wallpapers' / (profile + '.png')
+
+
+def import_wallpaper(profile, filename):
+    import tempfile
+    from gi.repository import GdkPixbuf
+    path = override_path(profile)
+    fmt, w, h = GdkPixbuf.Pixbuf.get_file_info(str(filename))
+    if not fmt or fmt.get_name() not in ('jpeg', 'png') or not 0 < w*h <= 48_000_000:
+        raise ValueError('Choose a JPEG or PNG wallpaper up to 48 megapixels.')
+    pix = GdkPixbuf.Pixbuf.new_from_file(str(filename)).apply_embedded_orientation()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    os.close(fd)
+    try:
+        pix.savev(name, 'png', [], [])
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
 def wallpaper_file(profile):
     if profile not in PROFILES:
         raise ValueError('Unknown profile')
+    if profile in WINDOWS and override_path(profile).is_file():
+        return override_path(profile)
     if profile == 'windows10' and KALI_WALLPAPER.is_file():
         return KALI_WALLPAPER
     wallpaper = ROOT / 'assets' / (profile+'.svg')
@@ -68,8 +97,15 @@ def wallpaper_file(profile):
     return wallpaper
 
 
-def plan(profile):
+def plan(profile, desktop_icons=False):
     wallpaper_file(profile)
+    if desktop_icons:
+        if profile not in WINDOWS:
+            raise ValueError('Desktop icon skin is available for Windows profiles.')
+        roots = [GLib.get_user_data_dir(), *GLib.get_system_data_dirs()]
+        if not any((Path(d)/'icons/Windows-10-Icons/index.theme').is_file() for d in roots):
+            raise ValueError('The Windows-10-Icons theme from Kali Undercover is missing.')
+        return {'icons': 'Windows-10-Icons', 'profile': profile}
     return {'profile': profile}
 
 

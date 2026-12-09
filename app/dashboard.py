@@ -2,7 +2,7 @@ import json
 import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk, GdkPixbuf
-from desktop import wallpaper_file, PROFILES, audit, plan, require_session
+from desktop import WINDOWS, import_wallpaper, wallpaper_file, PROFILES, audit, plan, require_session
 
 
 def show(engine):
@@ -29,6 +29,8 @@ def show(engine):
         picker.append(name,label)
     picker.set_active(0)
     box.add(picker)
+    desktop_icons = Gtk.CheckButton(label='Temporarily use Windows icons for desktop items and folders')
+    box.add(desktop_icons)
     preview = Gtk.Image()
     box.add(preview)
     details = Gtk.Label(xalign=0, wrap=True, selectable=True)
@@ -38,10 +40,11 @@ def show(engine):
 
     def refresh(*_):
         name = picker.get_active_id()
+        desktop_icons.set_sensitive(name in WINDOWS)
         preview.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(wallpaper_file(name)),560,200,True))
         current = engine.active()
         status.set_text(f"Current profile: {current['profile']} · Snapshot: {current['status']}" if current else 'Original desktop · No pending restoration')
-        details.set_text('Activating draws a temporary backdrop, taskbar and launcher. Only Evolution’s own profile preference is written. The supplied extension must already be active. Your terminal, login screen, network and personal files are outside these settings. No session restart is requested.')
+        details.set_text('Activating draws a temporary backdrop, taskbar and launcher. The optional desktop icons checkbox also changes your GNOME icon theme until restoration. The supplied extension must already be active. Your terminal, login screen, network and personal files are outside these settings. No session restart is requested.')
 
     def message(text, question=False, options=None):
         d = Gtk.MessageDialog(transient_for=window, modal=True,
@@ -56,7 +59,7 @@ def show(engine):
     def activate():
         name=picker.get_active_id()
         require_session(info)
-        values=plan(name)
+        values=plan(name, name in WINDOWS and desktop_icons.get_active())
         if message('Activate this profile?\n\n'+'\n'.join(f'{k}: {v}' for k,v in values.items()),True,['Cancel','Activate'])==2:
             engine.activate(name,values,{k:info[k] for k in ('shell','session')}, engine.backend.verify_render)
 
@@ -67,6 +70,20 @@ def show(engine):
                            ['Decide later','Keep newer values','Restore originals'])
             if choice in (2,3):
                 engine.restore('keep' if choice==2 else 'original')
+
+    def select_wallpaper():
+        profile = picker.get_active_id()
+        if profile not in WINDOWS:
+            raise ValueError('Choose a Windows profile first.')
+        chooser = Gtk.FileChooserDialog(title='Select the default wallpaper from your Windows installation',
+                                        transient_for=window, action=Gtk.FileChooserAction.OPEN)
+        chooser.add_button('Cancel', Gtk.ResponseType.CANCEL)
+        chooser.add_button('Use wallpaper', Gtk.ResponseType.OK)
+        try:
+            if chooser.run() == Gtk.ResponseType.OK:
+                import_wallpaper(profile, chooser.get_filename())
+        finally:
+            chooser.destroy()
 
     def preferences():
         settings,_ = engine.backend.setting('profile')
@@ -111,6 +128,7 @@ def show(engine):
     bind(extra,'Snapshots',lambda:message('\n'.join(f"{j['time']} · {j['profile']} · {j['status']}" for j in engine.history()) or 'No snapshots yet.'))
     bind(extra,'Diagnostics',lambda:message(json.dumps(info,indent=2)))
     bind(extra,'Settings',preferences)
+    bind(extra,'Choose wallpaper',select_wallpaper)
     bind(extra,'Verify assets',lambda:message('\n'.join(f"{p}: {wallpaper_file(p)}" for p in PROFILES)))
     picker.connect('changed',refresh)
     refresh()

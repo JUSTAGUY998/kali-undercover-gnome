@@ -16,14 +16,17 @@ def main():
     group.add_argument('--profile',choices=PROFILES)
     for opt in ('status','history','diagnostics','restore-original','recover','gui'):
         group.add_argument('--'+opt,action='store_true')
+    parser.add_argument('--desktop-icons', action='store_true', help='Temporarily apply the Kali Windows icon theme desktop-wide')
     parser.add_argument('--dry-run',action='store_true')
     parser.add_argument('--conflicts',choices=['ask','original','keep'],default='ask')
     a = parser.parse_args()
+    if a.desktop_icons and not (a.profile or a.dry_run):
+        parser.error('--desktop-icons requires --profile or --dry-run')
     engine = Engine(STORE,Settings())
     if a.dry_run:
         if any((a.gui,a.restore_original,a.recover,a.status,a.history,a.diagnostics)):
             parser.error('--dry-run previews a profile')
-        return plan(a.profile or 'windows10')
+        return plan(a.profile or 'windows10', a.desktop_icons)
     if a.status:
         return engine.active() or {'profile':'original','status':'restored'}
     if a.history:
@@ -41,7 +44,7 @@ def main():
     if a.profile:
         info = audit()
         require_session(info)
-        return engine.activate(a.profile,plan(a.profile),{k:info[k] for k in ('shell','session')}, engine.backend.verify_render)
+        return engine.activate(a.profile,plan(a.profile,a.desktop_icons),{k:info[k] for k in ('shell','session')}, engine.backend.verify_render)
     from dashboard import show
     show(engine)
 
