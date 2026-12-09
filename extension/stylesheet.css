@@ -1,0 +1,27 @@
+.evolution-bar { color: white; spacing: 5px; padding: 0 12px; font-weight: 600; }
+.evolution-button, .evolution-running { padding: 4px 10px; border-radius: 4px; }
+.evolution-button:hover, .evolution-running:hover, .evolution-button:focus { background-color: rgba(127,151,181,0.32); }
+.evolution-running { border-bottom: 2px solid #78baff; }
+
+.evolution-menu-windows10 { background-color: #202933; padding: 16px; spacing: 8px; }
+.evolution-menu-windows11 { background-color: #26334a; border-radius: 18px; padding: 24px; spacing: 12px; }
+.evolution-menu-backtrack { background-color: #311820; padding: 14px; spacing: 6px; }
+.evolution-menu-halloween { background-color: #352219; padding: 16px; spacing: 8px; }
+.evolution-menu-custom { padding: 16px; spacing: 8px; }
+.ten-bar { color: white; padding-right: 8px; }
+.ten-key { width: 44px; padding: 0; border-bottom: 2px solid transparent; }
+.ten-running { border-color: #76b9e8; }
+.ten-key:hover, .ten-key:focus, .ten-list-button:hover, .ten-pin:hover { background-color: #394047; }
+.ten-find { background-color: #edeef0; color: #222; padding: 0 12px; }
+.ten-find-inner { spacing: 10px; }
+.ten-clock { text-align: center; font-size: 11px; padding: 0 7px; }
+.ten-menu .popup-menu-content { background-color: #222529; border-radius: 0; color: white; padding: 12px; }
+.ten-body { spacing: 12px; }
+.ten-entry { margin-bottom: 9px; padding: 6px 10px; background-color: #33383e; color: white; border: 1px solid #6d777e; }
+.ten-app { spacing: 9px; padding: 5px; }
+.ten-letter { padding: 7px 5px; color: #ddd; }
+.ten-pin { padding: 3px; }
+.ten-tiles, .ten-tile-row { spacing: 3px; }
+.ten-tile { background-color: #176ba0; width: 86px; height: 78px; color: white; }
+.ten-tile:hover { background-color: #2484b7; }
+.ten-tile-inner { spacing: 4px; font-size: 11px; }

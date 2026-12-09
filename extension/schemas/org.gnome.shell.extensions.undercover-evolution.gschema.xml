@@ -1,0 +1,48 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.undercover-evolution" path="/org/gnome/shell/extensions/undercover-evolution/">
+    <key name="profile" type="s">
+      <default>''</default>
+    </key>
+    <key name="rendered" type="s">
+      <default>''</default>
+    </key>
+    <key name="custom-color" type="s">
+      <default>'#214d64'</default>
+    </key>
+    <key name="height-windows10" type="i">
+      <range min="34" max="72" />
+      <default>40</default>
+    </key>
+    <key name="height-windows11" type="i">
+      <range min="34" max="72" />
+      <default>46</default>
+    </key>
+    <key name="height-backtrack" type="i">
+      <range min="34" max="72" />
+      <default>46</default>
+    </key>
+    <key name="height-halloween" type="i">
+      <range min="34" max="72" />
+      <default>46</default>
+    </key>
+    <key name="height-custom" type="i">
+      <range min="34" max="72" />
+      <default>46</default>
+    </key>
+    <key name="pins-windows10" type="as">
+      <default>[]</default>
+    </key>
+    <key name="pins-windows11" type="as">
+      <default>[]</default>
+    </key>
+    <key name="pins-backtrack" type="as">
+      <default>[]</default>
+    </key>
+    <key name="pins-halloween" type="as">
+      <default>[]</default>
+    </key>
+    <key name="pins-custom" type="as">
+      <default>[]</default>
+    </key>
+  </schema>
+</schemalist>

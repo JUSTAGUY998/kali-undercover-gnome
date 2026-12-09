@@ -1,0 +1,51 @@
+{
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "session": null,
+  "desktop": null,
+  "shell": "",
+  "display_manager": null,
+  "packages": {
+    "libgtk-3-0t64": null,
+    "libgtk-4-1": null,
+    "libmutter-*": null,
+    "kali-undercover": null,
+    "sddm": null
+  },
+  "extensions": [],
+  "enabled": [],
+  "themes": [
+    "Daloa",
+    "Default",
+    "Default-hdpi",
+    "Default-xhdpi",
+    "Emacs",
+    "Kokodi",
+    "Moheli",
+    "OrbitOS"
+  ],
+  "icons": [
+    "Adwaita",
+    "Breeze_Light",
+    "OrbitOS",
+    "breeze",
+    "breeze-dark",
+    "breeze_cursors",
+    "default",
+    "hicolor",
+    "locolor",
+    "zbar.ico"
+  ],
+  "cursors": [
+    "Adwaita",
+    "Breeze_Light",
+    "breeze_cursors"
+  ],
+  "tools": {
+    "gjs": null,
+    "gsettings": "/usr/bin/gsettings",
+    "glib-compile-schemas": "/usr/bin/glib-compile-schemas",
+    "git": "/usr/local/bin/git",
+    "python3": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+  }
+}

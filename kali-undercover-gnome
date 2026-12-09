@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0,str(Path(__file__).resolve().parent/'app'))
+from desktop import PROFILES, STORE, Settings, audit, plan, require_session
+from engine import Engine
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Kali Undercover Evolution')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--profile',choices=PROFILES)
+    for opt in ('status','history','diagnostics','restore-original','recover','gui'):
+        group.add_argument('--'+opt,action='store_true')
+    parser.add_argument('--dry-run',action='store_true')
+    parser.add_argument('--conflicts',choices=['ask','original','keep'],default='ask')
+    a = parser.parse_args()
+    engine = Engine(STORE,Settings())
+    if a.dry_run:
+        if any((a.gui,a.restore_original,a.recover,a.status,a.history,a.diagnostics)):
+            parser.error('--dry-run previews a profile')
+        return plan(a.profile or 'windows10')
+    if a.status:
+        return engine.active() or {'profile':'original','status':'restored'}
+    if a.history:
+        return engine.history()
+    if a.diagnostics:
+        return audit()
+    if os.getuid() == 0:
+        raise ValueError('Run as the desktop user.')
+    if a.restore_original or a.recover:
+        conflicts = (engine.recover if a.recover else engine.restore)(a.conflicts)
+        if conflicts:
+            print(json.dumps(conflicts, indent=2))
+            raise ValueError('Newer changes found. Choose --conflicts keep or --conflicts original.')
+        return {'status':'restored'}
+    if a.profile:
+        info = audit()
+        require_session(info)
+        return engine.activate(a.profile,plan(a.profile),{k:info[k] for k in ('shell','session')}, engine.backend.verify_render)
+    from dashboard import show
+    show(engine)
+
+
+if __name__ == '__main__':
+    try:
+        result = main()
+        if result is not None:
+            print(json.dumps(result,indent=2))
+    except Exception as exc:
+        sys.exit(str(exc))
