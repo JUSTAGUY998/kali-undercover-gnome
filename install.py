@@ -15,7 +15,6 @@ DATA = Path(GLib.get_user_data_dir())
 BASE = DATA/'kali-undercover-evolution'
 EXT = DATA/'gnome-shell/extensions/evolution@kali-undercover.local'
 BIN = Path.home()/'.local/bin/kali-undercover-gnome'
-THEME = DATA/"icons/Evolution-Ten"
 ENTRY = DATA/'applications/kali-undercover-evolution.desktop'
 MANIFEST = BASE/'installation.json'
 
@@ -38,17 +37,17 @@ def destinations(extension):
         for f in (SOURCE/folder).rglob('*'):
             if f.is_file() and '__pycache__' not in f.parts and f.suffix not in ('.pyc','.compiled'):
                 result[BASE/f.relative_to(SOURCE)]=f
-                if f.is_relative_to(SOURCE/'assets/Evolution-Ten'):
-                    result[THEME/f.relative_to(SOURCE/'assets/Evolution-Ten')]=f
+                if extension and folder=='assets':
+                    result[EXT/f.relative_to(SOURCE)]=f
                 if extension and folder=='extension':
                     result[EXT/f.relative_to(SOURCE/folder)]=f
     return result
 
 
 def install(extension):
-    for path in (BASE,BIN,ENTRY,EXT,THEME):
+    for path in (BASE,BIN,ENTRY,EXT):
         validate_path(path)
-    targets=[BASE,BIN,ENTRY,THEME]+([EXT] if extension else [])
+    targets=[BASE,BIN,ENTRY]+([EXT] if extension else [])
     if any(p.exists() for p in targets):
         raise ValueError('An installation target already exists. Inspect it before installing.')
     if extension and not shutil.which('glib-compile-schemas'):
@@ -120,7 +119,7 @@ def uninstall():
         Path(key).unlink(missing_ok=True)
     MANIFEST.unlink()
     parents = {parent for f in records for parent in Path(f).parents
-               if parent.is_relative_to(BASE) or parent.is_relative_to(EXT) or parent.is_relative_to(THEME)}
+               if parent.is_relative_to(BASE) or parent.is_relative_to(EXT)}
     prune(parents)
     print('Removed installed files. Snapshot history is retained.')
 

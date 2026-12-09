@@ -1,6 +1,6 @@
 # Kali Undercover Evolution
 
-User-local GNOME desktop profiles with a bottom taskbar, application launcher and targeted restoration. This development build has automated engine coverage. Live Kali GNOME acceptance is pending.
+All profiles are GNOME Shell skins. The extension draws a temporary backdrop above your existing wallpaper, adds a taskbar and opens real apps. Activation writes only the extension’s own profile key. It leaves GNOME’s wallpaper, GTK theme, app colors, cursor, global icon theme and window button layout alone. This development build has automated engine coverage. Live Kali GNOME acceptance is pending.
 
 ![Windows 10 profile preview](docs/windows10-profile-preview.png)
 
@@ -19,7 +19,7 @@ From the extracted project directory run:
 
 If the extension is newly installed and Shell cannot discover it yet, log out and back in when convenient. The installer never restarts the session. The extension is idle on the original profile. Omitting the extension flag installs only the management application and CLI. Activation requires an active extension. No PATH or startup file edits are needed.
 
-If upgrading from the first build, restore the original desktop, run the old uninstaller, and install this version. The Windows 10 profile uses a four-pane light-beam wallpaper, an icon Start button, taskbar search and pinned tiles. App-specific icons outside the selected theme retain their fallback artwork.
+If upgrading from any earlier build that changed GNOME preferences, restore the original desktop, run the old uninstaller, and install this version. The Windows 10 profile uses a four-pane light-beam wallpaper, an icon Start button, taskbar search and pinned tiles. The Windows-style icons are scoped to the taskbar and Start menu. On Kali the backdrop can read the existing official Undercover wallpaper. Other machines use the bundled light-beam artwork. App windows and the file manager keep their own styling. The Windows 10 taskbar also provides Task View and the Start menu has a Files and Settings rail on wider screens.
 
 ## Profiles and recovery
 

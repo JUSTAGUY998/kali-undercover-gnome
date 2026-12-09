@@ -2,15 +2,7 @@
 
 The CLI and GTK dashboard share app/engine.py and app/desktop.py. The Shell extension runs in the user's Shell process. Its mode setting connects the manager and taskbar. Activation checks the live extension state and waits for a rendered-profile acknowledgement. The extension stays enabled and idle on the original desktop. Installation and manual enablement are separate decisions.
 
-| Scoped setting | Purpose |
-|---|---|
-| org.gnome.desktop.background picture-uri and picture-uri-dark | Bundled, checksum-validated wallpaper for both color preferences |
-| org.gnome.desktop.interface icon-theme, cursor-theme and color-scheme | Windows 10 selects the installed Kali Windows-10-Icons theme when available, otherwise the bundled Evolution Ten theme. Other profiles use Adwaita. |
-| org.gnome.desktop.wm.preferences button-layout | Minimize, maximize and close where the application supports them |
-| org.gnome.shell.extensions.undercover-evolution profile | Show or remove the project taskbar |
-| Extension-private rendered, height by profile, pins by profile, custom-color | Renderer acknowledgement and explicit management preferences |
-
-The whitelist maps internal property names to specific schemas and keys. Profiles have no executable fields. The art is local and original. The code has no network client. Process calls use fixed programs with argument arrays. Only the requested user-local install creates programs or launchers. The application never modifies GNOME extension enable lists during profile activation. Settings, QS and frequent-app information are accessed through Shell/Gio. App launching delegates to Shell.App.activate.
+Only the private Evolution schema is writable by the profile backend. A profile switch journals its profile key. The renderer acknowledges it through the private rendered key. Pins, taskbar heights and custom color live in this same schema. The taskbar reads GNOME favorites. The extension places a non-interactive per-monitor actor between the existing background group and windows. It draws icons from its own files and falls back to the app icon. Disabling the skin removes those actors. The overview or a third-party desktop compositor may show the original background. GNOME Shell internals are version-sensitive. Profile activation fails closed when the background group is unavailable. Use the previous build to restore any outstanding previous-version transaction before upgrading.
 
 ## Transaction sequence
 

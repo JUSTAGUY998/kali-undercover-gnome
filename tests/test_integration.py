@@ -59,6 +59,36 @@ e.activate('windows10',plan('windows10'),{})
         self.assertFalse(self.cli.exists())
         self.assertEqual(len(list((self.home/'state/kali-undercover-evolution').glob('*.json'))),6)
 
+    def test_overlay_preserves_desktop_settings_while_active(self):
+        self.cmd('./install.py','--with-extension')
+        self.assertFalse((self.home/'data/icons/Evolution-Ten').exists())
+        script = """
+import sys
+sys.path.insert(0,'app')
+from desktop import Gio, STORE, Settings, PROFILES, plan
+from engine import Engine
+background=Gio.Settings.new('org.gnome.desktop.background')
+interface=Gio.Settings.new('org.gnome.desktop.interface')
+wm=Gio.Settings.new('org.gnome.desktop.wm.preferences')
+watched=[(background,'picture-uri','file:///original.jpg'),
+         (background,'picture-uri-dark','file:///night.jpg'),
+         (interface,'gtk-theme','My GTK'),(interface,'icon-theme','My Icons'),
+         (interface,'cursor-theme','My Cursor'),(interface,'color-scheme','prefer-dark'),
+         (wm,'button-layout','close:')]
+for obj,key,value in watched:
+    assert obj.set_string(key,value)
+Gio.Settings.sync()
+e=Engine(STORE,Settings())
+for profile in PROFILES:
+    assert plan(profile)=={'profile':profile}
+    e.activate(profile,plan(profile),{})
+    assert all(obj.get_string(key)==value for obj,key,value in watched)
+assert background.set_string('picture-uri','file:///my-new-choice.jpg')
+e.restore()
+assert background.get_string('picture-uri')=='file:///my-new-choice.jpg'
+assert all(obj.get_string(key)==value for obj,key,value in watched[1:])"""
+        self.cmd('/usr/bin/python3','-c',script)
+
     def test_collision(self):
         self.cli.parent.mkdir(parents=True)
         self.cli.write_text('existing')

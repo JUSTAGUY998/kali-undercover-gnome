@@ -1,3 +1,9 @@
+# Skin-only revision
+
+A new integration test seeds seven GNOME desktop preferences in an isolated real Gio backend, checks them while each of the five skins is active, then changes the wallpaper externally and verifies that restoring the skin preserves the edit. Both Shell modules pass JavaScript syntax checks. Rendering in a live Kali GNOME session remains unverified.
+
+## Historical results for the earlier build
+
 # Verification record
 
 Test host on 8 December 2026: Debian 13, kernel 6.18.64, Python/Gio, GTK 3 introspection, real GNOME desktop settings schemas. The process had no GNOME Shell, display or graphical session, and the environment denied creation of Unix-domain sockets. The user's Kali computer was not connected. See build-environment.json for the read-only audit. A null package value means the package query could not establish an installed version.

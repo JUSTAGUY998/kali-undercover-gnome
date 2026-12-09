@@ -2,7 +2,7 @@ import json
 import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk, GdkPixbuf
-from desktop import ROOT, PROFILES, audit, plan, require_session
+from desktop import wallpaper_file, PROFILES, audit, plan, require_session
 
 
 def show(engine):
@@ -38,10 +38,10 @@ def show(engine):
 
     def refresh(*_):
         name = picker.get_active_id()
-        preview.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ROOT/'assets'/(name+'.svg')),560,200,True))
+        preview.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(wallpaper_file(name)),560,200,True))
         current = engine.active()
         status.set_text(f"Current profile: {current['profile']} · Snapshot: {current['status']}" if current else 'Original desktop · No pending restoration')
-        details.set_text('Activating changes both wallpapers, desktop color preference, icon and cursor themes, window button layout and the Evolution taskbar. The supplied extension must already be active. Your terminal, login screen, network and personal files are outside these settings. No session restart is requested.')
+        details.set_text('Activating draws a temporary backdrop, taskbar and launcher. Only Evolution’s own profile preference is written. The supplied extension must already be active. Your terminal, login screen, network and personal files are outside these settings. No session restart is requested.')
 
     def message(text, question=False, options=None):
         d = Gtk.MessageDialog(transient_for=window, modal=True,
@@ -111,7 +111,7 @@ def show(engine):
     bind(extra,'Snapshots',lambda:message('\n'.join(f"{j['time']} · {j['profile']} · {j['status']}" for j in engine.history()) or 'No snapshots yet.'))
     bind(extra,'Diagnostics',lambda:message(json.dumps(info,indent=2)))
     bind(extra,'Settings',preferences)
-    bind(extra,'Verify assets',lambda:message('\n'.join(f"{p}: {plan(p)['wallpaper']}" for p in PROFILES)))
+    bind(extra,'Verify assets',lambda:message('\n'.join(f"{p}: {wallpaper_file(p)}" for p in PROFILES)))
     picker.connect('changed',refresh)
     refresh()
     window.show_all()

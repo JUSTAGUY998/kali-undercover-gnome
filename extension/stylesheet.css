@@ -25,3 +25,6 @@
 .ten-tile { background-color: #176ba0; width: 86px; height: 78px; color: white; }
 .ten-tile:hover { background-color: #2484b7; }
 .ten-tile-inner { spacing: 4px; font-size: 11px; }
+
+.ten-rail { background-color: #27292c; padding: 4px 0; spacing: 6px; }
+.ten-rail .ten-key { width: 36px; height: 34px; }

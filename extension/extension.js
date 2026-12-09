@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -55,6 +56,16 @@ export default class Evolution extends Extension {
 
     render() {
         this.clearBars();
+        this.settings.reset('rendered');
+        try {
+            this.drawProfile();
+        } catch (error) {
+            this.clearBars();
+            console.error(error);
+        }
+    }
+
+    drawProfile() {
         const profile = this.settings.get_string('profile');
         if (!Object.hasOwn(colors, profile)) {
             this.settings.reset('rendered');
@@ -78,7 +89,23 @@ export default class Evolution extends Extension {
                 panel.visible=visible;
             });
         }
+        const backgrounds = Main.layoutManager._backgroundGroup;
+        if (!backgrounds || backgrounds.get_parent() !== global.window_group)
+            throw new Error('Unsupported GNOME background layout');
+        let art = this.dir.get_child('assets').get_child(profile + '.svg');
+        if (profile === 'windows10') {
+            const kaliArt = Gio.File.new_for_path('/usr/share/kali-undercover/backgrounds/Windows-10.jpg');
+            if (kaliArt.query_exists(null)) art = kaliArt;
+        }
+        if (!art.query_exists(null)) throw new Error('Missing skin artwork');
         for (const m of Main.layoutManager.monitors) {
+            const backdrop = new St.Widget({reactive: false, can_focus: false});
+            const uri = art.get_uri().replaceAll("'", "%27");
+            backdrop.set_style("background-image: url('" + uri + "'); background-size: cover;");
+            backdrop.set_position(m.x, m.y);
+            backdrop.set_size(m.width, m.height);
+            global.window_group.insert_child_above(backdrop, backgrounds);
+            this.cleanups.push(() => backdrop.destroy());
             const bar = new St.BoxLayout({style_class: profile==='windows10'?'ten-bar':'evolution-bar',
                 style: 'background-color: ' + color + ';'});
             this.bars.push(bar);

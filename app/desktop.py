@@ -16,15 +16,8 @@ SCHEMA = 'org.gnome.shell.extensions.undercover-evolution'
 EXT = Path(GLib.get_user_data_dir()) / 'gnome-shell/extensions' / UUID
 STORE = Path(GLib.get_user_state_dir()) / 'kali-undercover-evolution'
 PROFILES = ('windows10', 'windows11', 'backtrack', 'halloween', 'custom')
-KEYS = {
-    'wallpaper': ('org.gnome.desktop.background', 'picture-uri'),
-    'dark-wallpaper': ('org.gnome.desktop.background', 'picture-uri-dark'),
-    'controls': ('org.gnome.desktop.wm.preferences', 'button-layout'),
-    'icons': ('org.gnome.desktop.interface', 'icon-theme'),
-    'cursor': ('org.gnome.desktop.interface', 'cursor-theme'),
-    'scheme': ('org.gnome.desktop.interface', 'color-scheme'),
-    'profile': (SCHEMA, 'profile'),
-}
+KEYS = {'profile': (SCHEMA, 'profile')}
+KALI_WALLPAPER = Path('/usr/share/kali-undercover/backgrounds/Windows-10.jpg')
 
 
 def output(*args):
@@ -63,24 +56,21 @@ def require_session(info):
         raise ValueError('Enable the supplied Shell extension first. Check --diagnostics.')
 
 
-def ten_icons():
-    for root in [GLib.get_user_data_dir(), *GLib.get_system_data_dirs()]:
-        if (Path(root)/'icons/Windows-10-Icons/index.theme').is_file():
-            return 'Windows-10-Icons'
-    return 'Evolution-Ten'
-
-
-def plan(profile):
+def wallpaper_file(profile):
     if profile not in PROFILES:
         raise ValueError('Unknown profile')
+    if profile == 'windows10' and KALI_WALLPAPER.is_file():
+        return KALI_WALLPAPER
     wallpaper = ROOT / 'assets' / (profile+'.svg')
     hashes = json.loads((ROOT/'assets/checksums.json').read_text())
     if hashlib.sha256(wallpaper.read_bytes()).hexdigest() != hashes[profile]:
         raise ValueError('Wallpaper checksum mismatch')
-    return {'wallpaper':wallpaper.as_uri(), 'dark-wallpaper':wallpaper.as_uri(),
-            'controls':':minimize,maximize,close', 'icons':ten_icons() if profile=='windows10' else 'Adwaita', 'cursor':'Adwaita',
-            'scheme':'prefer-dark' if profile in ('backtrack','halloween','custom') else 'default',
-            'profile':profile}
+    return wallpaper
+
+
+def plan(profile):
+    wallpaper_file(profile)
+    return {'profile': profile}
 
 
 class Settings:
@@ -88,6 +78,8 @@ class Settings:
         self.cache = {}
 
     def setting(self, key):
+        if key not in KEYS:
+            raise ValueError('This snapshot belongs to an earlier build. Recover with that build before upgrading.')
         schema, name = KEYS[key]
         if schema not in self.cache:
             src = Gio.SettingsSchemaSource.get_default()

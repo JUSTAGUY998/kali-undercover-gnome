@@ -17,6 +17,18 @@ function icon(name, size) {
 export function buildTen(extension, bar, monitor, clocks, cleanups) {
     const system = extension.system;
     const settings = extension.settings;
+    const artwork = extension.dir.get_child('assets').get_child('Evolution-Ten').get_child('scalable');
+    function appIcon(app, size) {
+        const native = app.get_app_info()?.get_icon();
+        const names = [app.get_id().replace(/\.desktop$/, ''), ...(native?.get_names?.() ?? [])];
+        for (const name of names) {
+            if (!/^[a-z0-9._-]+$/i.test(name)) continue;
+            const file = artwork.get_child(name + '.svg');
+            if (file.query_exists(null))
+                return new St.Icon({gicon: new Gio.FileIcon({file}), icon_size: size});
+        }
+        return app.create_icon_texture(size);
+    }
     const row = new St.BoxLayout({x_expand: true});
     bar.add_child(row);
     const pane = new St.Icon({gicon: new Gio.FileIcon({file:extension.dir.get_child('art').get_child('start.svg')}), icon_size:20});
@@ -35,6 +47,19 @@ export function buildTen(extension, bar, monitor, clocks, cleanups) {
     section.box.add_child(search);
     const body = new St.BoxLayout({style_class:'ten-body'});
     section.box.add_child(body);
+    if (monitor.width >= 600) {
+        const rail = new St.BoxLayout({vertical:true, style_class:'ten-rail'});
+        body.add_child(rail);
+        rail.add_child(action(icon('view-list-symbolic',16),'All apps',()=>{search.set_text('');search.grab_key_focus();}));
+        rail.add_child(new St.Widget({y_expand:true}));
+        for (const [id,label,glyph] of [
+            ['org.gnome.Nautilus.desktop','Files','folder-symbolic'],
+            ['org.gnome.Settings.desktop','Settings','preferences-system-symbolic'],
+        ]) {
+            const app = system.lookup_app(id);
+            if (app) rail.add_child(action(icon(glyph,17),label,()=>launch(app)));
+        }
+    }
     const height = Math.min(360, Math.max(120, monitor.height - 180));
     const scroll = new St.ScrollView({style:'height: '+height+'px; width: 220px;'});
     body.add_child(scroll);
@@ -62,7 +87,7 @@ export function buildTen(extension, bar, monitor, clocks, cleanups) {
             }
             const line = new St.BoxLayout({});
             const item = new St.BoxLayout({style_class:'ten-app'});
-            item.add_child(app.create_icon_texture(22));
+            item.add_child(appIcon(app,22));
             item.add_child(new St.Label({text:name,y_align:Clutter.ActorAlign.CENTER}));
             const open = action(item,name,()=>launch(app),'ten-list-button');
             open.x_expand = true;
@@ -84,7 +109,7 @@ export function buildTen(extension, bar, monitor, clocks, cleanups) {
     for (const [i,app] of featured.slice(0,6).entries()) {
         if (i%2===0) {tileRow=new St.BoxLayout({style_class:'ten-tile-row'});tiles.add_child(tileRow);}
         const contents=new St.BoxLayout({vertical:true,style_class:'ten-tile-inner'});
-        contents.add_child(app.create_icon_texture(30));
+        contents.add_child(appIcon(app,30));
         contents.add_child(new St.Label({text:app.get_name()}));
         tileRow.add_child(action(contents,app.get_name(),()=>launch(app),'ten-tile'));
     }
@@ -96,11 +121,13 @@ export function buildTen(extension, bar, monitor, clocks, cleanups) {
     find.add_child(icon('system-search-symbolic',17));
     if (monitor.width>=720) find.add_child(new St.Label({text:'Type here to search',y_align:Clutter.ActorAlign.CENTER}));
     row.add_child(action(find,'Search apps',()=>{menu.open();search.grab_key_focus();},'ten-find'));
+    if (monitor.width >= 720)
+        row.add_child(action(icon('view-grid-symbolic', 17), 'Task View', () => Main.overview.toggle()));
     const running = system.get_running();
     const taskIds = [...new Set([...pins,...favoriteIds,...running.map(a=>a.get_id())])];
     for (const id of taskIds.slice(0,Math.max(0,Math.floor((monitor.width-450)/48)))) {
         const app = system.lookup_app(id);
-        if (app) row.add_child(action(app.create_icon_texture(23),app.get_name(),()=>app.activate(),
+        if (app) row.add_child(action(appIcon(app,23),app.get_name(),()=>app.activate(),
             running.includes(app)?'ten-key ten-running':'ten-key'));
     }
     row.add_child(new St.Widget({x_expand:true}));
